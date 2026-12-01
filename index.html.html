@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advent Calendar · Calendrier de l’Avent</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#2f3a33;--sage:#8fa592;--sage-d:#5f7a65;--red:#a8483f;--line:#d9d3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2420;--card:#27302b;--ink:#ece8dd;--sage:#6f8873;--sage-d:#a9c3ad;--red:#d98a80;--line:#3b463f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d2420;--card:#27302b;--ink:#ece8dd;--sage:#6f8873;--sage-d:#a9c3ad;--red:#d98a80;--line:#3b463f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;padding:20px 14px 40px;max-width:560px;margin:0 auto}
+h1{font-size:1.35rem;text-align:center;margin:0 0 4px;line-height:1.25}
+.sub{text-align:center;color:var(--sage-d);margin:0 0 18px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.door{aspect-ratio:1;border:2px solid var(--sage-d);border-radius:12px;background:var(--sage);color:#fff;font:700 1.4rem Georgia,serif;cursor:pointer;position:relative}
+.door.locked{opacity:.5}
+.door.open{background:var(--card);color:var(--sage-d);border-style:dashed}
+.door.sel{outline:3px solid var(--red)}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.door.shake{animation:sh .3s}
+#panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:120px}
+#panel .day{text-align:center;color:var(--red);font-weight:700;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cols div{padding:0 12px;font-size:1rem;line-height:1.45}
+.cols div:first-child{border-right:1px solid var(--line)}
+.hint{text-align:center;color:var(--sage-d)}
+.tools{text-align:center;margin-top:16px}
+.tools button{background:none;border:1px solid var(--sage-d);color:var(--sage-d);border-radius:20px;padding:8px 16px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Walking Ladies · Dames en marche<br>Advent Calendar · Calendrier de l’Avent</h1>
+<p class="sub">One small step a day · Un petit pas par jour</p>
+<div class="grid" id="grid"></div>
+<div id="panel"><p class="hint">Tap today’s door<br>Touchez la porte du jour</p></div>
+<div class="tools"><button id="all">Open all · Tout ouvrir</button></div>
+<script>
+var D=[
+["Welcome, December! It’s Giving Tuesday. Do one small kind thing today.","Bienvenue, décembre&nbsp;! C’est Mardi je donne. Faites un petit geste gentil aujourd’hui."],
+["Say good day to someone you pass.","Saluez une personne que vous croisez."],
+["Wear something red or green today.","Portez du rouge ou du vert aujourd’hui."],
+["Take three deep breaths of fresh winter air.","Respirez trois grandes bouffées d’air frais d’hiver."],
+["Find a tree with an interesting shape.","Trouvez un arbre à la forme intéressante."],
+["Walk with someone new today.","Marchez avec une nouvelle personne aujourd’hui."],
+["Take a smiling photo of each walker.","Prenez une photo souriante de chaque marcheuse."],
+["Notice a smell that says winter.","Remarquez une odeur qui évoque l’hiver."],
+["Share a happy holiday memory as you walk.","Partagez un beau souvenir des Fêtes en marchant."],
+["Walk with a kind thought for someone far away.","Marchez en pensant à quelqu’un qui habite loin."],
+["Today is our luncheon! Come hungry and ready to chat.","C’est notre dîner aujourd’hui&nbsp;! Venez avec appétit et le goût de jaser."],
+["Look up! Admire the treetops as you walk.","Levez les yeux&nbsp;! Admirez la cime des arbres en marchant."],
+["Tell a walking friend what you appreciate about her.","Dites à une amie marcheuse ce que vous appréciez chez elle."],
+["Wear a funny hat or scarf.","Portez une tuque ou une écharpe amusante."],
+["Find something you’ve never noticed on your usual route.","Cherchez quelque chose que vous n’aviez jamais remarqué sur votre trajet habituel."],
+["Find the prettiest view on your route.","Trouvez la plus belle vue sur votre parcours."],
+["Share one thing that made you smile today.","Partagez une chose qui vous a fait sourire aujourd’hui."],
+["Listen to the sound of your footsteps.","Écoutez le bruit de vos pas."],
+["Leave your phone in your pocket today.","Gardez votre téléphone dans votre poche aujourd’hui."],
+["Name one thing you’re grateful for this year.","Nommez une chose dont vous êtes reconnaissante cette année."],
+["Treat yourself to something warm after your walk.","Offrez-vous quelque chose de chaud après votre marche."],
+["Send a kind word to a member we haven’t seen lately.","Écrivez un mot gentil à une membre qu’on n’a pas vue récemment."],
+["Share a photo from your walk in the group.","Partagez une photo de votre marche dans le groupe."],
+["Last walk before Christmas. Wish everyone Merry Christmas!","Dernière marche avant Noël. Souhaitez Joyeux Noël à toutes&nbsp;!"]
+];
+var g=document.getElementById('grid'),p=document.getElementById('panel'),all=false,now=new Date();
+function ok(n){return all||now>=new Date(2026,11,n)}
+function build(){g.innerHTML='';D.forEach(function(d,i){var n=i+1,b=document.createElement('button');
+b.className='door'+(ok(n)?'':' locked');b.textContent=n;b.setAttribute('aria-label','Day '+n+' · Jour '+n);
+b.onclick=function(){if(!ok(n)){b.classList.add('shake');setTimeout(function(){b.classList.remove('shake')},300);
+p.innerHTML='<p class="hint">Not yet! Opens December '+n+'<br>Pas encore&nbsp;! Ouvre le '+n+' décembre</p>';return}
+b.classList.add('open');var s=g.querySelector('.sel');if(s)s.classList.remove('sel');b.classList.add('sel');
+p.innerHTML='<div class="day">December '+n+' · '+n+' décembre</div><div class="cols"><div>'+d[0]+'</div><div>'+d[1]+'</div></div>'};
+g.appendChild(b)})}
+document.getElementById('all').onclick=function(){all=!all;build()};
+build();
+</script>
+</body>
+</html>
